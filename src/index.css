@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-saffron-50: #fff8f1;
+  --color-saffron-100: #ffeedb;
+  --color-saffron-200: #ffdcb5;
+  --color-saffron-300: #ffc485;
+  --color-saffron-400: #ffa14a;
+  --color-saffron-500: #ff811f;
+  --color-saffron-600: #f0640b;
+  --color-saffron-700: #c74b0b;
+  
+  --color-royal-50: #f4f6fb;
+  --color-royal-100: #e7ebf6;
+  --color-royal-200: #ccd6ec;
+  --color-royal-300: #a2b7de;
+  --color-royal-400: #7192cc;
+  --color-royal-500: #4e72b8;
+  --color-royal-600: #3b579a;
+  --color-royal-700: #30467d;
+  --color-royal-800: #293b67;
+  --color-royal-900: #263355;
+  --color-royal-950: #101525;
+
+  --color-gold-300: #fde047;
+  --color-gold-400: #facc15;
+  --color-gold-500: #eab308;
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-heading: 'Outfit', 'Inter', system-ui, sans-serif;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+  background-color: var(--color-royal-950);
+  color: white;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Base styles for smooth transitions */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
