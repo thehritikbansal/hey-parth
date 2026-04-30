@@ -1,0 +1,123 @@
+[
+  {
+    "emotion": "grief",
+    "situations": ["death of parent", "death of loved one", "mortality"],
+    "verses": [
+      {"ref": "2.20", "priority": 1, "theme": "soul is eternal"},
+      {"ref": "2.27", "priority": 1, "theme": "death is natural"},
+      {"ref": "2.22", "priority": 2, "theme": "changing bodies like clothes"}
+    ]
+  },
+  {
+    "emotion": "heartbreak",
+    "situations": ["breakup", "unrequited love", "betrayal"],
+    "verses": [
+      {"ref": "2.71", "priority": 1, "theme": "peace through letting go"},
+      {"ref": "2.62", "priority": 2, "theme": "attachment creates suffering"},
+      {"ref": "5.22", "priority": 2, "theme": "pleasures of senses lead to pain"}
+    ]
+  },
+  {
+    "emotion": "anxiety",
+    "situations": ["future fear", "uncertainty", "panic"],
+    "verses": [
+      {"ref": "6.26", "priority": 1, "theme": "bring the wandering mind back"},
+      {"ref": "4.39", "priority": 1, "theme": "faith brings peace"},
+      {"ref": "2.56", "priority": 2, "theme": "undisturbed in distress"}
+    ]
+  },
+  {
+    "emotion": "overthinking",
+    "situations": ["restless mind", "mental chaos", "indecision"],
+    "verses": [
+      {"ref": "6.34", "priority": 1, "theme": "mind is restless like wind"},
+      {"ref": "6.35", "priority": 1, "theme": "control mind by practice and detachment"},
+      {"ref": "2.41", "priority": 2, "theme": "resolute vs many-branched intelligence"}
+    ]
+  },
+  {
+    "emotion": "failure",
+    "situations": ["exam failure", "business failure", "rejection"],
+    "verses": [
+      {"ref": "2.47", "priority": 1, "theme": "focus on action, not outcome"},
+      {"ref": "2.48", "priority": 1, "theme": "equanimity in success and failure"},
+      {"ref": "18.58", "priority": 2, "theme": "overcome obstacles by My grace"}
+    ]
+  },
+  {
+    "emotion": "self-doubt",
+    "situations": ["low worth", "comparison", "guilt", "not good enough"],
+    "verses": [
+      {"ref": "6.5", "priority": 1, "theme": "raise yourself by your own mind"},
+      {"ref": "3.35", "priority": 1, "theme": "better own dharma than another's perfectly"},
+      {"ref": "13.27", "priority": 2, "theme": "see the divine in all beings"}
+    ]
+  },
+  {
+    "emotion": "loneliness",
+    "situations": ["feel alone", "abandonment", "isolation"],
+    "verses": [
+      {"ref": "6.30", "priority": 1, "theme": "never alone if you see Me"},
+      {"ref": "9.22", "priority": 1, "theme": "I provide what you lack"},
+      {"ref": "18.61", "priority": 2, "theme": "I am in your heart"}
+    ]
+  },
+  {
+    "emotion": "betrayal",
+    "situations": ["trust broken", "hurt by others"],
+    "verses": [
+      {"ref": "12.13", "priority": 1, "theme": "compassion over bitterness"},
+      {"ref": "2.57", "priority": 2, "theme": "undisturbed by good or evil"}
+    ]
+  },
+  {
+    "emotion": "anger",
+    "situations": ["resentment", "reactivity", "losing control"],
+    "verses": [
+      {"ref": "2.63", "priority": 1, "theme": "anger leads to delusion"},
+      {"ref": "5.23", "priority": 1, "theme": "check force of desire and anger"},
+      {"ref": "2.62", "priority": 2, "theme": "attachment to anger chain"}
+    ]
+  },
+  {
+    "emotion": "financial stress",
+    "situations": ["money stress", "poverty", "survival fear"],
+    "verses": [
+      {"ref": "9.22", "priority": 1, "theme": "I preserve what you have"},
+      {"ref": "18.66", "priority": 2, "theme": "surrender and do not fear"}
+    ]
+  },
+  {
+    "emotion": "purpose",
+    "situations": ["lost in life", "no direction", "meaninglessness"],
+    "verses": [
+      {"ref": "18.46", "priority": 1, "theme": "fulfill purpose through own path"},
+      {"ref": "3.35", "priority": 1, "theme": "follow your own nature"},
+      {"ref": "6.20", "priority": 2, "theme": "rejoice in the Self"}
+    ]
+  },
+  {
+    "emotion": "burnout",
+    "situations": ["exhaustion", "responsibilities", "pressure"],
+    "verses": [
+      {"ref": "3.30", "priority": 1, "theme": "surrender all works to Me"},
+      {"ref": "18.58", "priority": 2, "theme": "pass over obstacles by grace"}
+    ]
+  },
+  {
+    "emotion": "shame",
+    "situations": ["guilt", "mistakes", "past actions"],
+    "verses": [
+      {"ref": "9.30", "priority": 1, "theme": "even the fallen can transform"},
+      {"ref": "4.36", "priority": 2, "theme": "cross the ocean of sins by knowledge"}
+    ]
+  },
+  {
+    "emotion": "family conflict",
+    "situations": ["family pain", "not understood", "conflict"],
+    "verses": [
+      {"ref": "12.15", "priority": 1, "theme": "no one is put into difficulty by you"},
+      {"ref": "2.56", "priority": 2, "theme": "steady mind in family strife"}
+    ]
+  }
+]

@@ -1,11 +1,14 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import BackgroundMusic from '../components/BackgroundMusic';
 
 export default function LandingPage() {
-  const handleNoAction = (e) => {
+  const navigate = useNavigate();
+
+  const handleStartChat = (e) => {
     e.preventDefault();
-    // Absolutely nothing happens, as requested.
+    navigate('/chat');
   };
 
   return (
@@ -49,7 +52,7 @@ export default function LandingPage() {
           className="w-full flex flex-col items-center"
         >
           <motion.button
-            onClick={handleNoAction}
+            onClick={handleStartChat}
             whileHover={{ scale: 1.05, boxShadow: "0 0 30px rgba(245, 158, 11, 0.4)" }}
             whileTap={{ scale: 0.95 }}
             className="group relative px-12 py-5 bg-gradient-to-r from-saffron-600 to-saffron-500 rounded-full overflow-hidden shadow-2xl transition-all duration-300"
