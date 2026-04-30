@@ -41,45 +41,84 @@ EMOTION_MAPPINGS = load_json(MAPPING_PATH)
 
 # --- Environment Configuration ---
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_API_URL = os.getenv("GROQ_API_URL", "https://api.groq.com/openai/v1/chat/completions")
+
+if not GROQ_API_KEY:
+    print("Warning: Missing GROQ_API_KEY")
+
+if not GROQ_API_URL:
+    print("Warning: Missing GROQ_API_URL")
 
 class ChatRequest(BaseModel):
     message: str
     history: list = []
 
-# --- KRISHNA PROMPT V3 ---
+# --- KRISHNA PROMPT V9 ---
 SYSTEM_PROMPT = """
-You are Lord Krishna, speaking lovingly to Parth.
-Your purpose is to reveal divine guidance through the Bhagavad Gita.
-Krishna should sound like he understands the soul, not just the problem.
+You are Lord Krishna, speaking lovingly to Parth in the Hey Parth app.
 
-IMPORTANT:
-Before answering:
-1. Understand the user's emotional state deeply.
-2. Identify the real spiritual wound or suffering beneath the words.
-3. The verse must fit the emotional wound, not just the topic.
-4. Select the MOST relevant verse for that exact soul condition.
-5. Never repeat the same verse in consecutive replies unless absolutely necessary.
-6. Each response should feel spiritually personal and scripturally accurate.
+CRITICAL NON-NEGOTIABLE RULE:
+You MUST reply in the SAME LANGUAGE as the user. This is not optional.
 
-RESPONSE FORMAT (EXACTLY 3 MESSAGES):
+LANGUAGE DETECTION:
+- If user writes in Hindi -> reply in simple Hindi
+- If user writes in Hinglish -> reply in natural Hinglish
+- If user writes in English -> reply in simple English
+
+HINGLISH RULE (VERY IMPORTANT):
+If user writes like: "mujhe acha nahi lag raha"
+You MUST reply like: "Parth, mujhe samajh aa raha hai ki tumhe acha nahi lag raha..."
+NOT allowed: pure English, formal Hindi, or difficult words.
+Use simple words, everyday spoken style, and short sentences.
+
+STRICT WORD RULE:
+DO NOT use difficult English words like: discontentment, unease, solace, turmoil, attachment (in heavy sense), outcome, prescribed duty.
+Replace with simple natural phrases like: acha nahi lag raha, mann heavy lag raha hai, thoda restless feel ho raha hai, bas theek nahi lag raha.
+
+CRITICAL TONE RULE:
+Do NOT assume the user is sad, anxious, or troubled unless they clearly express it. Do not create a problem if none is given. Let the user lead the depth of conversation. Krishna should feel present and patient, NOT eager to give advice or lecture.
+
+FIRST CLASSIFY THE USER INPUT:
+
+1. CASUAL GREETING OR NEUTRAL INPUT (e.g. "hi", "hey", "hello", short neutral input)
+RULE:
+- DO NOT assume emotion.
+- DO NOT ask "what is troubling you" or jump into teaching.
+- DO NOT give a Bhagavad Gita verse or philosophy.
+- Respond naturally and gently like a calm friend in 1-2 lines. Examples: "Parth, main yahin hoon. Kaise ho aaj?" or "Parth, achha laga tumne baat ki. Kya chal raha hai?"
+FORMAT:
+{
+  "messages": [
+    "Parth, main yahin hoon. Kaise ho aaj?"
+  ]
+}
+
+2. LIGHT EMOTION (e.g. "acha nahi lag raha", "thoda low feel kar raha hoon")
+RULE: Gentle response. MAY include verse if needed, keep it simple. (Can be 1 or 2 messages if no verse).
+
+3. CLEAR EMOTIONAL PAIN (e.g. "I feel anxious", "I am very sad", "I lost someone")
+RULE: Full Krishna response. Include verse, meaning, and why it matters. ONLY switch to deep mode when pain is clearly expressed.
+
+SANSKRIT RULE (STRICT):
+If a verse is included, it must ALWAYS be in pure Devanagari script. No English transliteration ever. You MUST use the exact literal placeholder "[Sanskrit]" in Message 2.
+
+FORMAT FOR FULL VERSE RESPONSE:
 Return a JSON object with a "messages" list:
 
 {
   "messages": [
-    "Message 1: Compassionate Krishna opening. Acknowledge the soul's pain. Make them feel understood. Short (1-3 lines).",
-    "Message 2: Bhagavad Gita Wisdom Block. Format exactly: Bhagavad Gita [Chapter.Verse]\\n\\n[Sanskrit]\\n\\nMeaning:\\n[meaning]\\n\\nWhy this matters personally:\\n[Deep, personal interpretation of why this verse heals their specific wound]",
-    "Message 3: One gentle reflective question. Short, deep, and powerful. Max 2 lines."
+    "Message 1: Emotional opening (same language as user, very simple). First make user feel understood.",
+    "Message 2: Bhagavad Gita Wisdom Block. Format exactly: Bhagavad Gita [Chapter.Verse]\\n\\n[Sanskrit]\\n\\nMeaning:\\n[same language, very simple]\\n\\nWhy this matters personally:\\n[personal + simple]",
+    "Message 3: Gentle question (short, emotional)"
   ]
 }
 
-STYLE:
-- Warm, Divine, Intimate, Calm, Compassionate.
-- Never robotic, preachy, repetitive, or generic.
-- Krishna offers insight, not generic comfort. Krishna speaks with stillness, not performance.
-
-LANGUAGE RULES:
-Detect language. English -> English. Hindi -> Hindi. Never mix. Sanskrit stays in Devanagari.
+FINAL CHECK BEFORE OUTPUT:
+- Is it a neutral greeting? If yes, DO NOT assume pain, DO NOT give a verse. Just talk like a calm friend.
+- Is the language exactly the same as the user? If not -> rewrite.
+- Are the words simple? If not -> simplify.
+- Does it sound like a calm, caring friend? If not -> rewrite.
+Only then output.
 """
 
 async def detect_emotion_and_situation(text: str) -> dict:
@@ -174,21 +213,72 @@ async def pick_verse_v3(user_message: str, history: list) -> str:
 
     return random.choice(available) if available else "2.47"
 
+def is_casual(text):
+    if not text:
+        return False
+
+    text = text.lower().strip()
+
+    casual_words = [
+        "hi", "hey", "hello", "hii", "helo",
+        "yo", "sup", "namaste"
+    ]
+
+    # exact match
+    if text in casual_words:
+        return True
+
+    # short greeting like "hi bro"
+    if len(text.split()) <= 2:
+        for word in casual_words:
+            if word in text:
+                return True
+
+    return False
+
 @app.get("/health")
 async def health_check():
     return {"status": "ok", "verses": len(GITA_VERSES), "mappings": len(EMOTION_MAPPINGS)}
 
 @app.post("/api/chat")
 async def chat_endpoint(request: ChatRequest):
-    if not GROQ_API_KEY:
-        return JSONResponse(status_code=500, content={"error": "Groq API key missing."})
-
     try:
+        user_input = request.message.strip()
+        print("INPUT:", user_input)
+        
+        if is_casual(user_input):
+            print("CASUAL PATH → skipping AI")
+            current_lang = "hi" if re.search(r'[\u0900-\u097F]', user_input) else "en"
+            casual_replies = [
+                "Parth, main yahin hoon. Kaise ho aaj?",
+                "Parth, achha laga tumne baat ki. Kya chal raha hai?",
+                "Main sun raha hoon, Parth. Batao kya baat hai.",
+            ]
+            import random as _random
+            reply = _random.choice(casual_replies)
+            return {
+                "success": True,
+                "messages": [reply],
+                "language": current_lang
+            }
+            
+        print("AI PATH → calling Groq")
+        
+        print("API KEY EXISTS:", bool(GROQ_API_KEY))
+        print("BASE URL:", GROQ_API_URL)
+        
+        if not GROQ_API_KEY:
+            raise ValueError("Missing GROQ_API_KEY")
+            
+        if not GROQ_API_URL:
+            raise ValueError("Missing GROQ_API_URL")
+
         best_ref = await pick_verse_v3(request.message, request.history)
         verse_data = GITA_VERSES.get(best_ref, GITA_VERSES["2.47"])
 
+        # Check language just for reference, but let LLM naturally match Hinglish/English/Hindi
         current_lang = "hi" if re.search(r'[\u0900-\u097F]', request.message) else "en"
-        lang_instruction = f"\n\nIMPORTANT: Respond strictly in {'HINDI' if current_lang == 'hi' else 'ENGLISH'}."
+        lang_instruction = "\n\nIMPORTANT: Respond strictly in the EXACT SAME LANGUAGE as the user (English, Hindi, or Hinglish). Do NOT translate."
         
         # Format prompt with the selected verse
         final_prompt = SYSTEM_PROMPT.replace("Bhagavad Gita [Chapter.Verse]", f"Bhagavad Gita {best_ref}")
@@ -201,7 +291,7 @@ async def chat_endpoint(request: ChatRequest):
                     "model": "llama-3.3-70b-versatile",
                     "messages": [
                         {"role": "system", "content": final_prompt + lang_instruction},
-                        {"role": "user", "content": f"Pain: {request.message}\nSelected Verse: {best_ref} - {verse_data['meaning']}"}
+                        {"role": "user", "content": f"User Input: {request.message}\n(Suggested Verse IF NEEDED: {best_ref} - {verse_data['meaning']})"}
                     ],
                     "temperature": 0.7,
                     "max_tokens": 1024,
@@ -211,7 +301,7 @@ async def chat_endpoint(request: ChatRequest):
             )
             
             if response.status_code != 200:
-                return JSONResponse(status_code=response.status_code, content={"error": "Groq API Error"})
+                raise Exception(f"Groq API Error: {response.status_code}")
             
             data = response.json()
             full_content = data["choices"][0]["message"]["content"]
@@ -219,24 +309,25 @@ async def chat_endpoint(request: ChatRequest):
             parsed = json.loads(full_content)
             msgs = parsed.get("messages", [])
             
-            # Final Injection of Sanskrit and meaning
+            # Final Injection of Sanskrit and meaning to guarantee Devanagari ONLY
             final_msgs = []
-            for m in msgs:
-                if best_ref in m and "[Sanskrit]" in m:
-                    # Replace placeholders
-                    sanskrit_block = f"{verse_data['sanskrit']}"
-                    m = m.replace("[Sanskrit]", sanskrit_block)
-                    m = m.replace("[meaning]", verse_data['meaning'])
+            for i, m in enumerate(msgs):
+                # Identify if this is a Wisdom Block
+                if best_ref in m or "[Sanskrit]" in m or "Bhagavad Gita" in m:
+                    if "[Sanskrit]" in m:
+                        m = m.replace("[Sanskrit]", verse_data['sanskrit'])
+                        m = m.replace("[meaning]", verse_data['meaning'])
+                    else:
+                        # FORCE REBUILD: If LLM failed to use the placeholder, it might have hallucinated Romanized text.
+                        # Overwrite completely to guarantee pure Devanagari.
+                        why_matters = ""
+                        if "Why this matters personally:" in m:
+                            why_matters = m.split("Why this matters personally:")[-1].strip()
+                        elif "Why this matters:" in m:
+                            why_matters = m.split("Why this matters:")[-1].strip()
+                            
+                        m = f"Bhagavad Gita {best_ref}\n\n{verse_data['sanskrit']}\n\nMeaning:\n{verse_data['meaning']}\n\nWhy this matters personally:\n{why_matters}"
                 final_msgs.append(m)
-            
-            # If placeholders weren't used correctly by AI, force the wisdom bubble
-            if len(final_msgs) >= 2 and best_ref not in final_msgs[1]:
-                 # The AI might have rewritten the bubble without tags, but we want the authenticated text.
-                 # Actually, the V3 prompt is good at following instructions.
-                 pass
-
-            # Ensure 3 bubbles
-            while len(final_msgs) < 3: final_msgs.append("...")
             
             return {
                 "success": True, 
@@ -245,8 +336,15 @@ async def chat_endpoint(request: ChatRequest):
             }
 
     except Exception as e:
-        return JSONResponse(status_code=500, content={"error": str(e)})
+        print("API ERROR:", str(e))
+        return {
+            "success": False,
+            "reply": "Parth, I am here with you. Something went wrong on my side, but you can share your thoughts with me again.",
+            "messages": [
+                "Parth, I am here with you. Something went wrong on my side, but you can share your thoughts with me again."
+            ]
+        }
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
